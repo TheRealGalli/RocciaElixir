@@ -1,0 +1,162 @@
+:root{
+  --bg:#060505; --ink:#F5F1EC; --ink2:#CFC6BC; --mute:#8E857B; --line:#2A2320; --line2:#3A302B;
+  --brace:#FF6A1A; --brace2:#FFB070; --viola:#5A2A98; --re1:#A06BEB; --re2:#7A45C8; --re3:#532A93; --re4:#2C1554;
+  --display:'Anton','Arial Narrow',Impact,sans-serif; --body:'Manrope Variable',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --pad:clamp(20px,5vw,72px); --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{font-synthesis-weight:none;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,p,ol,ul,dl,dd{margin:0}
+ol,ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:51px}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--brace);color:#160800}
+:focus-visible{outline:2px solid var(--brace);outline-offset:3px;border-radius:6px}
+
+.carica{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:var(--bg);font:500 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);transition:opacity .8s var(--ease),visibility 0s .8s}
+.carica.via{opacity:0;visibility:hidden}
+
+/* testata: stesse misure di RocciaCards.com (barra 51px, logo 32px, nome in sans 900 a 18px) */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;border-bottom:1px solid transparent;transition:background-color .4s var(--ease),border-color .4s var(--ease)}
+.nav.is-scrolled{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom-color:color-mix(in srgb,var(--re1) 14%,transparent)}
+.nav-bar{display:flex;align-items:center;gap:28px;height:51px;padding:0 48px}
+.nav-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;height:32px}
+.nav-brand img{width:auto;height:32px;border-radius:0;object-fit:contain;display:block}
+.nav-brand span{font:900 18px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+@media(max-width:900px){.nav-bar{padding:0 var(--pad)}}
+@media(max-width:420px){.nav-bar{gap:12px;height:62px}.nav-brand span{letter-spacing:.04em}}
+@media(max-width:350px){.nav-brand span{display:none}}
+
+/* piede: riga con le note legali e le quattro fasce viola, come RocciaCards e RocciaGames */
+.foot{position:relative;z-index:3;background:var(--bg)}
+.foot-riga{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding:34px var(--pad)}
+.foot-riga p{font:400 clamp(20px,2.4vw,28px)/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.foot-riga nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+.foot-riga a{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);padding:10px 0}
+.foot-riga a:hover{color:var(--re1)}
+.foot-bands i{display:block;height:clamp(30px,5.4vw,84px)}
+.foot-bands i:nth-child(1){background:var(--re1)}
+.foot-bands i:nth-child(2){background:var(--re2)}
+.foot-bands i:nth-child(3){background:var(--re3)}
+.foot-bands i:nth-child(4){background:var(--re4)}
+
+/* le prime due sezioni scorrono sopra la bottiglia fissa */
+main{position:relative;z-index:2;pointer-events:none}
+.sez{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px var(--pad)}
+.testo{width:min(46ch,44vw);pointer-events:auto}
+.eyebrow{font:500 12.5px/1.4 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--brace);display:inline-flex;align-items:center;gap:10px;transition:color .6s}
+.eyebrow::before{content:"";flex:none;width:22px;height:1px;background:currentColor}
+.h-display{font:400 clamp(52px,8.4vw,128px)/.9 var(--display);letter-spacing:.005em;text-transform:uppercase;margin-top:18px}
+.h2{font:400 clamp(40px,5.6vw,84px)/.94 var(--display);text-transform:uppercase;letter-spacing:.01em;margin-top:16px}
+.lead{font-size:clamp(17px,1.45vw,20px);line-height:1.55;color:var(--ink2);margin-top:20px}
+
+/* scelta della fragranza */
+.scelta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.scelta button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 13px;border:1px solid var(--line2);border-radius:999px;
+  font:500 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);background:#0d0b0bcc;transition:border-color .3s,color .3s,background-color .3s}
+.scelta i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.scelta button[aria-pressed=true]{color:var(--ink)}
+.scelta .attivo{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 13px;font:500 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+@media(hover:hover){.scelta button:hover{border-color:var(--c);color:var(--ink)}}
+
+/* da qui in giù fondo pieno: la bottiglia fissa resta sotto */
+.pieno{position:relative;pointer-events:auto;background:var(--bg);box-shadow:0 -60px 60px var(--bg),0 60px 60px var(--bg)}
+.fascia{position:relative;overflow:hidden}
+.fascia-sfondo{position:absolute;inset:0;opacity:.6;pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 70%,transparent)}
+.fascia .blocco{position:relative}
+.prezzo{font:400 clamp(40px,5vw,64px)/1 var(--display);letter-spacing:.02em;margin-top:18px;color:var(--brace)}
+.prezzo span{display:block;margin-top:8px;font:500 11.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.blocco{max-width:760px;margin:0 auto;padding:clamp(64px,10vw,120px) var(--pad)}
+.blocco.largo{max-width:1180px}
+.nome{color:var(--brace);animation:entra .6s var(--ease)}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+.motto{font:400 clamp(22px,2.6vw,30px)/1.15 var(--display);letter-spacing:.03em;text-transform:uppercase;margin-top:14px}
+.note{margin-top:28px}
+.note div{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.note dt,.scheda dt{font:500 12px/1.7 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brace)}
+.note dd{font-size:17px;line-height:1.45;color:var(--ink)}
+.scheda{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.scheda div{padding:16px 0 14px}
+.scheda div+div{padding-left:16px;border-left:1px solid var(--line)}
+.scheda dd{font:400 clamp(24px,3.4vw,38px)/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase;margin-top:4px}
+.piccolo{margin-top:16px;font:500 11.5px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+
+/* le tre bottiglie */
+.elisir{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.elisir button{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0909;transition:border-color .3s,transform .4s var(--ease)}
+@media(hover:hover){.elisir button:hover{border-color:var(--c);transform:translateY(-4px)}}
+.el-foto{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:#000}
+.el-sfondo{position:absolute!important;inset:0;opacity:.75}
+.el-foto img{position:relative;display:block;width:100%;height:100%;object-fit:contain;padding:9% 0;filter:drop-shadow(0 18px 26px #000c);transition:transform .5s var(--ease)}
+@media(hover:hover){.elisir button:hover .el-foto img{transform:scale(1.04) rotate(-1.5deg)}}
+.el-testo{display:grid;gap:5px;padding:18px 18px 20px}
+.el-testo b{font:500 11.5px/1 var(--mono);letter-spacing:.18em;color:var(--c)}
+.el-testo strong{font:400 34px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;margin-top:4px}
+.el-testo em{font:500 11.5px/1.4 var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.el-testo span{font-size:15px;line-height:1.45;color:var(--ink2);margin-top:4px}
+.el-testo i{font:400 22px/1 var(--display);font-style:normal;letter-spacing:.04em;margin-top:8px}
+
+/* i pezzi, uno per uno: foto che nasce in ASCII da una parte, scheda dall'altra */
+.pezzo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,90px);align-items:center;padding:clamp(40px,7vw,90px) 0;border-top:1px solid var(--line)}
+.pezzo:first-of-type{margin-top:34px}
+.pezzo:nth-of-type(even) .pezzo-foto{order:2}
+.pezzo-foto{max-width:440px;width:100%;margin:0 auto}
+/* alone scuro dietro al pezzo e bordo appena sfumato: il ritaglio non stacca sul nero */
+.pezzo-foto{position:relative}
+.pezzo-foto::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brace) 13%,#15110f),transparent 78%);pointer-events:none}
+.pezzo-foto>*{position:relative}
+.pezzo-foto img{filter:drop-shadow(0 16px 22px #000a)}
+.pezzo-testo b{font:500 12.5px/1 var(--mono);letter-spacing:.18em;color:var(--brace)}
+.pezzo-testo h3{font:400 clamp(44px,6vw,84px)/.95 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:12px 0 0}
+.pezzo-testo p{font-size:clamp(17px,1.45vw,20px);line-height:1.5;color:var(--ink2);margin-top:14px;max-width:38ch}
+.pezzo-testo ul{margin-top:18px;display:grid;gap:7px}
+.pezzo-testo li{font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.pezzo-testo li::before{content:"[ ";color:var(--brace)}
+.pezzo-testo li::after{content:" ]";color:var(--brace)}
+
+/* testi per fragranza impilati: vedi Pila in App.tsx */
+.pila{display:grid}
+.eyebrow .pila{display:inline-grid;vertical-align:top}
+.pila>*{grid-area:1/1;transition:opacity .45s}
+.pila>.via{opacity:0;visibility:hidden;transition:none}
+.elisir strong::first-letter{color:var(--c)}
+
+/* quarto pezzo, il vinile: la scena resta fissata in schermo, il testo sopra e il disco 3D che rotola sotto */
+.vinile{--t:0;position:relative;height:230svh;border-top:1px solid var(--line)}
+.vinile-fermo{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,3svh,40px);overflow:hidden;overflow:clip;padding-top:64px}
+.vinile-testo{width:100%;max-width:1180px;margin:0 auto;padding:0 var(--pad);opacity:calc(var(--t)*7);animation:vinile-fiato 6s ease-in-out infinite}
+.vinile-testo b{display:block;transform:translateX(calc((var(--t) - .5)*26px))}
+.vinile-testo h3{font-size:clamp(64px,13vw,170px);transform:translateX(calc((.5 - var(--t))*7vw)) skewX(calc((var(--t) - .5)*-7deg));transform-origin:left bottom;letter-spacing:calc(.02em + var(--t)*.05em)}
+.vinile-testo p{transform:translateX(calc((var(--t) - .5)*4vw))}
+.vinile-testo li{transform:translateX(calc((.5 - var(--t))*3vw))}
+.vinile-testo li:nth-child(2){transform:translateX(calc((var(--t) - .5)*5vw))}
+.vinile-testo li:nth-child(3){transform:translateX(calc((.5 - var(--t))*8vw))}
+.vinile .disco-fascia{flex:none}
+@keyframes vinile-fiato{50%{translate:0 -7px}}
+@media(prefers-reduced-motion:reduce){.vinile{height:auto}.vinile-fermo{position:static;height:auto;padding:60px 0}.vinile-testo{opacity:1}}
+
+/* schermi stretti: bottiglia in alto, testo in basso su una sfumatura */
+@media (max-aspect-ratio:9/10){
+  .sez{align-items:flex-end;padding:0}
+  .testo{width:100%;padding:90px var(--pad) max(30px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#060505e6 38%,#060505)}
+  .h-display{font-size:clamp(46px,14vw,72px)}
+  .h2{font-size:clamp(36px,11vw,56px)}
+  .lead{margin-top:14px}
+  .scelta{margin-top:18px}
+}
+@media(max-width:760px){
+  .elisir{grid-template-columns:1fr;gap:12px}
+  .elisir button{display:grid;grid-template-columns:38% 1fr;align-items:center}
+  .el-foto{height:100%;aspect-ratio:auto;min-height:190px}
+  .el-testo{padding:16px}
+  .el-testo strong{font-size:30px}
+  .pezzo{grid-template-columns:1fr;gap:18px;padding:44px 0}
+  .pezzo:nth-of-type(even) .pezzo-foto{order:0}
+  .pezzo-foto{max-width:300px}
+  .scelta button{padding:0 13px 0 11px;letter-spacing:.1em}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}

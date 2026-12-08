@@ -1,0 +1,31 @@
+/* fascia di passaggio: il disco la attraversa; di lato è tagliato, sopra e sotto può sbordare */
+.disco-fascia{--d:min(62vw,420px);position:relative;width:100%;height:clamp(240px,46svh,460px);overflow:hidden;overflow:clip visible;
+  background:transparent;pointer-events:none;user-select:none;-webkit-user-select:none;contain:layout style}
+.disco-scena{position:absolute;inset:0;display:grid;place-items:center;perspective:900px}
+
+/* corpo: qui lo script scrive spostamento e ribaltamento; la posa scritta sotto è quella di partenza e di "riduci movimento" */
+.disco-corpo{position:relative;width:var(--d);height:var(--d);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transform:rotateX(18deg) rotateY(-14deg);will-change:transform}
+.disco-fetta,.disco-faccia{position:absolute;inset:0;border-radius:50%}
+/* spessore: quattro fette scure fra le due facce, le due interne un filo più chiare per far leggere il bordo di taglio */
+.disco-fetta{inset:.3%;background:#0c0a0e}
+.disco-fetta:nth-of-type(2),.disco-fetta:nth-of-type(3){background:#221d2b}
+
+/* le due facce: ognuna si vede solo dal suo lato */
+.disco-faccia,.disco-faccia>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.disco-davanti{transform:translateZ(4px)}
+.disco-dietro{transform:rotateY(180deg) translateZ(4px)}
+.disco-faccia img{position:absolute;inset:0;display:block;width:100%;height:100%;will-change:transform}
+.disco-dietro img{transform:scaleX(-1)}
+.disco-faccia::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.1)}
+/* riflesso: due spicchi di luce opposti sui solchi, l'etichetta resta fuori; gira con il disco ma più piano */
+.disco-lume{position:absolute;inset:0;border-radius:50%;mix-blend-mode:screen;will-change:transform;
+  background:conic-gradient(from 20deg,transparent 0deg,rgba(255,255,255,.2) 26deg,transparent 58deg,transparent 150deg,
+    rgba(160,107,235,.1) 180deg,transparent 204deg,rgba(255,255,255,.15) 228deg,transparent 262deg,transparent 360deg);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 37%,#000 39%);mask-image:radial-gradient(closest-side,transparent 37%,#000 39%)}
+
+/* ombra a terra: sul fondo quasi nero si legge grazie all'alone del colore d'accento */
+.disco-ombra{position:absolute;left:50%;top:calc(50% + var(--d)*.47);width:calc(var(--d)*.92);height:calc(var(--d)*.11);margin-left:calc(var(--d)*-.46);
+  border-radius:50%;filter:blur(8px);opacity:.9;will-change:transform;
+  background:radial-gradient(closest-side,rgba(0,0,0,.95) 30%,rgba(160,107,235,.16) 62%,transparent 100%);
+  background:radial-gradient(closest-side,rgba(0,0,0,.95) 30%,color-mix(in srgb,var(--brace,var(--re1)) 20%,transparent) 62%,transparent 100%)}

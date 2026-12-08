@@ -1,0 +1,11 @@
+sorgente/node_modules
+sorgente/dist
+*.local
+.DS_Store
+*.log
+.claude
+# materiale di lavoro, non serve al sito
+modelli
+riferimenti
+per-chatgpt
+.mcp.json
