@@ -16,7 +16,7 @@ const STRETTO = '(max-aspect-ratio: 9/10)'
 const LOGO = `${B}img/logo-roccia-elixir.png`
 
 /* Quarto pezzo: niente foto. Il testo resta fermo in schermo mentre il disco 3D gli rotola sotto; lo scroll lo muove appena. */
-function Vinile({ chiusura, arrivo }: { chiusura?: React.ReactNode; arrivo?: number }) {
+function Vinile() {
   const scena = useRef<HTMLElement>(null)
   const [, nome, frase, righe] = PEZZI[3]
   useEffect(() => {
@@ -40,9 +40,8 @@ function Vinile({ chiusura, arrivo }: { chiusura?: React.ReactNode; arrivo?: num
           <h3>{nome}</h3>
           <p>{frase}</p>
           <ul>{righe.map(r => <li key={r}>{r}</li>)}</ul>
-          {chiusura}
         </div>
-        <Disco verso={-1} guida={scena} arrivo={arrivo} />
+        <Disco verso={-1} guida={scena} />
       </div>
     </section>
   )
@@ -158,9 +157,6 @@ export default function App() {
               <div><dt>Cuore</dt><dd><Pila scelta={scelta} di={f => f.cuore} /></dd></div>
               <div><dt>Fondo</dt><dd><Pila scelta={scelta} di={f => f.fondo} /></dd></div>
             </dl>
-            {stretto && <div className="odore-scatola">
-              {FRAGRANZE.map(f => <img key={f.id} className={f === scelta ? undefined : 'via'} src={`${B}img/scatole/${f.id}.webp`} alt={f === scelta ? `La scatola di ${f.nome}` : ''} width={566} height={1010} loading="lazy" decoding="async" />)}
-            </div>}
             <dl className="scheda">
               <div><dt>Scia</dt><dd><Pila scelta={scelta} di={f => f.scia} /></dd></div>
               <div><dt>Durata</dt><dd><Pila scelta={scelta} di={f => f.durata} /></dd></div>
@@ -190,7 +186,22 @@ export default function App() {
           </section>
           </>}
 
-          <Vinile arrivo={stretto ? 0.5 : 1} chiusura={stretto && <p className="prezzo vinile-prezzo"><ShinyText color={scelta.colore} shineColor="#ffffff" speed={2.4} delay={1.4}>{PREZZO}</ShinyText><span>{FORMATO}</span></p>} />
+          {stretto ? (
+            <section className="scatola" id="scatola">
+              <span className="eyebrow"><Pila scelta={scelta} di={f => `La scatola · ${f.codice}`} /></span>
+              <div className="scatola-foto">
+                <Ascii key={scelta.id} src={`${B}img/scatole/${scelta.id}.webp`} alt={`La scatola di ${scelta.nome}`} proporzione={566 / 1010} />
+              </div>
+              <h2 className="scatola-nome" key={scelta.id}>{scelta.nome}</h2>
+              <ul className="scatola-righe">
+                <li>100 ml</li>
+                <li>Extrait 32%</li>
+                <li><Pila scelta={scelta} di={f => `dura ${f.durata}`} /></li>
+              </ul>
+              <p className="prezzo"><ShinyText color={scelta.colore} shineColor="#ffffff" speed={2.4} delay={1.4}>{PREZZO}</ShinyText></p>
+              <Scelta scelta={scelta} scegli={setScelta} />
+            </section>
+          ) : <Vinile />}
 
           {!stretto && <section className="blocco largo" id="elisir">
             <span className="eyebrow">La collezione</span>

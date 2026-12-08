@@ -126,12 +126,19 @@ main{position:relative;z-index:2;pointer-events:none}
 .pila>.via{opacity:0;visibility:hidden;transition:none}
 .elisir strong::first-letter{color:var(--c)}
 
-/* telefono: la scatola della fragranza scelta, dentro il racconto */
-.odore-scatola{display:grid;justify-items:center;margin:26px 0 6px;background:radial-gradient(closest-side,color-mix(in srgb,var(--brace) 20%,transparent),transparent 72%)}
-.odore-scatola img{grid-area:1/1;height:250px;width:auto;filter:drop-shadow(0 16px 22px #000c);transition:opacity .5s,transform .6s var(--ease)}
-.odore-scatola img.via{opacity:0;transform:translateY(10px) scale(.96)}
-.vinile-testo .vinile-prezzo{font:400 44px/1 var(--display);letter-spacing:.02em;color:var(--brace);margin-top:20px;max-width:none;transform:none}
-@media (max-aspect-ratio:9/10){.vinile{height:190svh}}
+/* telefono, terza sezione: la scatola della fragranza scelta, che compare in caratteri */
+.scatola{position:relative;padding:70px var(--pad) 64px;border-top:1px solid var(--line);text-align:center;display:grid;justify-items:center;overflow:hidden}
+.scatola::before{content:"";position:absolute;left:50%;top:70px;width:130%;aspect-ratio:1;translate:-50% 0;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--brace) 17%,transparent),transparent 70%)}
+.scatola>*{position:relative}
+.scatola-foto{width:min(62vw,250px);margin-top:18px;filter:drop-shadow(0 20px 26px #000c)}
+.scatola-nome{font:400 clamp(60px,20vw,96px)/.9 var(--display);letter-spacing:.02em;text-transform:uppercase;margin-top:10px;animation:entra .6s var(--ease)}
+.scatola-nome::first-letter{color:var(--brace)}
+.scatola-righe{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:16px}
+.scatola-righe li{display:flex;font:500 11.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.scatola-righe li::before{content:"[\00a0";color:var(--brace)}
+.scatola-righe li::after{content:"\00a0]";color:var(--brace)}
+.scatola .scelta{justify-content:center}
 
 /* quarto pezzo, il vinile: la scena resta fissata in schermo, il testo sopra e il disco 3D che rotola sotto */
 .vinile{--t:0;position:relative;height:230svh;border-top:1px solid var(--line)}
