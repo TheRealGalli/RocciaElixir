@@ -9,7 +9,8 @@ const liscia = (t: number) => t * t * (3 - 2 * t)
 const stringi = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b)
 
 /* guida: se c'è, l'avanzamento segue lo scroll di quell'elemento (scena fissata in schermo) invece che della fascia */
-export default function Disco({ verso = 1, className, guida }: { verso?: 1 | -1; className?: string; guida?: RefObject<HTMLElement | null> }) {
+/* arrivo: dove si ferma la corsa (1 = esce dall'altro lato, 0.5 = si ferma al centro, girato sulla faccia B) */
+export default function Disco({ verso = 1, className, guida, arrivo = 1 }: { verso?: 1 | -1; className?: string; guida?: RefObject<HTMLElement | null>; arrivo?: number }) {
   const fascia = useRef<HTMLDivElement>(null), corpo = useRef<HTMLDivElement>(null), ombra = useRef<HTMLDivElement>(null)
   const davanti = useRef<HTMLImageElement>(null), dietro = useRef<HTMLImageElement>(null)
   const lumeA = useRef<HTMLDivElement>(null), lumeB = useRef<HTMLDivElement>(null)
@@ -24,7 +25,7 @@ export default function Disco({ verso = 1, className, guida }: { verso?: 1 | -1;
       const corsa = L + D * 1.15                                           // da fuori schermo a fuori schermo
       const x = verso * corsa * (0.6 * t + 0.4 * liscia(t) - 0.5)          // un po' più lento al centro
       const rz = x / (D / 2) * 57.2958                                     // rotola senza slittare: angolo = strada / raggio
-      const k = liscia(stringi((t - 0.3) / 0.4, 0, 1))                     // il ribaltamento occupa il tratto centrale
+      const k = liscia(stringi((t / arrivo - 0.3) / 0.4, 0, 1))                     // il ribaltamento occupa il tratto centrale
       const ry = verso * 360 * k, rx = 16 * Math.sin(Math.PI * k)
       c.style.transform = `translate3d(${x.toFixed(1)}px,0,0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
       a.style.transform = `rotate(${rz.toFixed(2)}deg)`
@@ -37,7 +38,7 @@ export default function Disco({ verso = 1, className, guida }: { verso?: 1 | -1;
       id = requestAnimationFrame(giro)
       const dt = Math.min((ora - prima) / 1000, 0.05); prima = ora
       const g = guida?.current, R = (g ?? f).getBoundingClientRect()
-      const meta = g ? stringi((innerHeight * 0.4 - R.top) / (R.height - innerHeight * 0.6), 0, 1)
+      const meta = g ? stringi((innerHeight * 0.4 - R.top) / (R.height - innerHeight * 0.6), 0, 1) * arrivo
         : stringi((innerHeight - R.top) / (innerHeight + R.height), 0, 1)
       p = p < 0 ? meta : p + (meta - p) * (1 - Math.exp(-dt * 7))          // insegue lo scroll, senza scatti
       if (Math.abs(meta - p) < 0.0002) p = meta
@@ -52,7 +53,7 @@ export default function Disco({ verso = 1, className, guida }: { verso?: 1 | -1;
     const metro = new ResizeObserver(misura)
     misura(); occhio.observe(f); metro.observe(f); quieto.addEventListener('change', cambia)
     return () => { ferma(); occhio.disconnect(); metro.disconnect(); quieto.removeEventListener('change', cambia) }
-  }, [verso, guida])
+  }, [verso, guida, arrivo])
 
   return (
     <div className={className ? `disco-fascia ${className}` : 'disco-fascia'} ref={fascia} aria-hidden="true">

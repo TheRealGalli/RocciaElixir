@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import type { Fragranza } from './dati'
+import { FRAGRANZE, type Fragranza } from './dati'
 import './strati.css'
 
-/* Scena fissa dietro alle prime due sezioni: la foto della bottiglia con il liquido che si muove, lo zoom sull'elsa,
-   l'elsa che si preme e lo spruzzo in caratteri. Le misure sono in pixel della foto (895 × 1120). */
+/* Scena fissa dietro alle prime sezioni: la foto della bottiglia con il liquido che si muove, lo zoom sull'elsa,
+   l'elsa che si preme e lo spruzzo in caratteri. Le misure sono in pixel della foto (895 × 1120).
+   Per costare poco: la foto è già colorata per ogni fragranza (niente filtri CSS), l'onda del liquido lavora solo
+   sul riquadro del flacone interno, lo spruzzo disegna timbri già pronti invece di scrivere testo a ogni carattere. */
 const S = (f: string) => `${import.meta.env.BASE_URL}img/strati/${f}`
 const FW = 895, FH = 1120
 const ELSA = { x: 320, y: 90, w: 255, h: 296 }          // riquadro dell'elsa nella foto; sotto y = 386 sparisce nel tondo
@@ -11,131 +13,159 @@ const CORSA = 9                                          // px di foto: quanto s
 const UGELLO = { x: 456, y: 310 }                        // il foro al centro della guardia, che guarda verso chi osserva
 const CAV = { x: 350, y: 462, w: 292, h: 402, r: 38 }    // flacone interno, dove sta il liquido
 const SEGNI = '.:·*+°\'`^~"x/\\|<>=-RE01'
+const CELLA = 40, CORPO = 26                             // timbri dei caratteri: casella e corpo del carattere, in px
 const liscia = (t: number) => t * t * (3 - 2 * t)
 const stringi = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b)
+const pct = (v: number, su: number) => `${(v / su * 100).toFixed(3)}%`
 
-type Segno = { x: number; y: number; vx: number; vy: number; c: string; d: number; vita: number; dur: number; nube?: boolean }
+type Segno = { x: number; y: number; vx: number; vy: number; i: number; d: number; vita: number; dur: number; nube?: boolean }
 
-export default function Strati({ scroll, coda, colpo, fermo, pronto, fragranza }: { scroll: { current: number }; coda: { current: boolean }; colpo: { current: number }; fermo: boolean; pronto: () => void; fragranza: Fragranza }) {
-  const palco = useRef<HTMLDivElement>(null), quadro = useRef<HTMLDivElement>(null)
+export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scroll: { current: number }; coda: { current: boolean }; fermo: boolean; pronto: () => void; fragranza: Fragranza }) {
+  const palco = useRef<HTMLDivElement>(null), quadro = useRef<HTMLDivElement>(null), onda = useRef<SVGSVGElement>(null)
   const elsa = useRef<HTMLImageElement>(null), tela = useRef<HTMLCanvasElement>(null)
   const rgb = useRef(fragranza.rgb); rgb.current = fragranza.rgb
 
+  // le altre due tinte si scaricano subito, così il cambio di fragranza non aspetta la rete
+  useEffect(() => { FRAGRANZE.forEach(f => { new Image().src = S(`foto-${f.id}.jpg`); new Image().src = S(`elsa-${f.id}.webp`) }) }, [])
+
   useEffect(() => {
-    let id = 0, prima = performance.now()
+    let id = 0, prima = performance.now(), visto = true, pulita = true, mossa = '', premuta = '', u = 1, resto = 0, restoNube = 0
     const segni: Segno[] = []
     const c = tela.current!, cx = c.getContext('2d')!
+    // --- timbri: i caratteri e la nuvola, disegnati una volta per colore
+    const timbri = document.createElement('canvas'), tx = timbri.getContext('2d')!
+    const nube = document.createElement('canvas'), nx = nube.getContext('2d')!
+    let tinta = ''
+    const prepara = () => {
+      tinta = rgb.current
+      timbri.width = CELLA * SEGNI.length; timbri.height = CELLA
+      tx.font = `500 ${CORPO}px "JetBrains Mono",ui-monospace,monospace`; tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.fillStyle = `rgb(${tinta})`
+      for (let i = 0; i < SEGNI.length; i++) tx.fillText(SEGNI[i], (i + 0.5) * CELLA, CELLA / 2)
+      nube.width = nube.height = 64
+      const g = nx.createRadialGradient(32, 32, 0, 32, 32, 32)
+      g.addColorStop(0, `rgba(${tinta},1)`); g.addColorStop(1, `rgba(${tinta},0)`)
+      nx.clearRect(0, 0, 64, 64); nx.fillStyle = g; nx.fillRect(0, 0, 64, 64)
+    }
+    document.fonts?.ready.then(() => { tinta = '' })                         // rifà i timbri con il carattere giusto
+
     const giro = (ora: number) => {
       id = requestAnimationFrame(giro)
       const dt = Math.min((ora - prima) / 1000, 0.05); prima = ora
       const t = ora / 1000, p = scroll.current
       const inCoda = coda.current                               // in fondo alla pagina la bottiglia torna, intera
       const visibile = p < 2.3 || inCoda
-      palco.current!.style.visibility = visibile ? 'visible' : 'hidden'
-      if (!visibile) { segni.length = 0; return }
-      const k = inCoda ? 0 : liscia(stringi(p, 0, 1))
+      if (visibile !== visto) {                                 // fuori scena si ferma tutto, anche l'onda del liquido
+        visto = visibile
+        palco.current!.style.visibility = visibile ? 'visible' : 'hidden'
+        if (visibile) onda.current?.unpauseAnimations(); else { onda.current?.pauseAnimations(); segni.length = 0 }
+      }
+      if (!visibile) return
       const stretto = innerWidth / innerHeight < 0.9
+      const k = inCoda ? 0 : liscia(stringi(p, 0, 1))
       // --- posizione e zoom del quadro
       const q = quadro.current!
       const lato = stretto ? 0 : (1 - 0.2 * k) * innerWidth * 0.21
       const su = fermo ? 0 : Math.sin(t * 0.7) * 3 * (1 - k)
-      q.style.transform = `translate(${lato.toFixed(1)}px, ${su.toFixed(1)}px) scale(${(1 + 1.05 * k).toFixed(3)})`
-      // --- elsa premuta, a ciclo, quando la sezione del gesto è in vista
-      const attivo = p > 0.62 && p < 1.45 && !fermo && !inCoda
+      const m = `translate3d(${lato.toFixed(1)}px,${su.toFixed(1)}px,0) scale(${(1 + (stretto ? 0.5 : 1.05) * k).toFixed(3)})`
+      if (m !== mossa) q.style.transform = mossa = m
+      // --- elsa premuta, a ciclo: su schermo largo nella sezione del gesto, sul telefono già in apertura
+      const attivo = !fermo && !inCoda && (stretto ? p < 0.5 : p > 0.62 && p < 1.45)
       const f = (t % 2.6) / 2.6
-      const m = (ora - colpo.current) / 1000, aMano = m >= 0 && m < 0.95    // spruzzo chiesto dal tasto, vale ovunque
-      const giu = aMano ? liscia(m < 0.1 ? m / 0.1 : m < 0.6 ? 1 : 1 - (m - 0.6) / 0.35)
-        : attivo ? liscia(f < 0.06 ? f / 0.06 : f < 0.24 ? 1 : f < 0.38 ? 1 - (f - 0.24) / 0.14 : 0) : 0
-      elsa.current!.style.transform = `translateY(${(giu * CORSA / ELSA.h * 100).toFixed(2)}%)`
+      const giu = attivo ? liscia(f < 0.06 ? f / 0.06 : f < 0.24 ? 1 : f < 0.38 ? 1 - (f - 0.24) / 0.14 : 0) : 0
+      const e = `translate3d(0,${(giu * CORSA / ELSA.h * 100).toFixed(2)}%,0)`
+      if (e !== premuta) elsa.current!.style.transform = premuta = e
       // --- spruzzo: una nuvola di caratteri che esce dall'ugello verso chi guarda, quindi si allarga in tutte le direzioni
-      const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr)
+      const fuori = attivo && f > 0.045 && f < 0.24
+      if (!fuori && !segni.length) {                                         // niente in aria: la tela si pulisce una volta e basta
+        if (!pulita) { cx.clearRect(0, 0, c.width, c.height); pulita = true }
+        return
+      }
+      const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr)
       if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
-      const R = q.getBoundingClientRect(), u = R.height / FH * dpr          // pixel di tela per pixel di foto
-      const ox = (R.left + R.width * UGELLO.x / FW) * dpr, oy = (R.top + R.height * (UGELLO.y + giu * CORSA) / FH) * dpr
-      const fuori = aMano ? m > 0.08 && m < 0.6 : attivo && f > 0.045 && f < 0.24
-      if (fuori) for (let i = 0; i < 3; i++) {                               // nebbia morbida dietro ai caratteri
-        const a = Math.random() * 6.2832, v = Math.pow(Math.random(), 0.7) * 420 * u
-        segni.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, c: '', d: (10 + Math.random() * 14) * u, vita: 0, dur: 1 + Math.random() * 0.9, nube: true })
-      }
-      if (fuori) for (let i = 0; i < 20; i++) {
-        const a = Math.random() * 6.2832, v = Math.pow(Math.random(), 0.6) * 760 * u
-        segni.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.72 + 30 * u, c: SEGNI[(Math.random() * SEGNI.length) | 0],
-          d: (5 + Math.random() * 6) * u, vita: 0, dur: 0.9 + Math.random() * 1.5 })
-      }
-      cx.clearRect(0, 0, W, H)
+      if (tinta !== rgb.current) prepara()
+      cx.clearRect(0, 0, W, H); pulita = false
       cx.globalCompositeOperation = 'lighter'
-      cx.textAlign = 'center'; cx.textBaseline = 'middle'
-      if (fuori) {                                                          // bagliore corto sul foro mentre spruzza
-        const r = 150 * u, g = cx.createRadialGradient(ox, oy, 0, ox, oy, r)
-        g.addColorStop(0, `rgba(${rgb.current},.34)`); g.addColorStop(1, `rgba(${rgb.current},0)`)
-        cx.fillStyle = g; cx.beginPath(); cx.arc(ox, oy, r, 0, 6.2832); cx.fill()
+      if (fuori) {
+        const R = q.getBoundingClientRect(); u = R.height / FH * dpr           // pixel di tela per pixel di foto
+        const ox = (R.left + R.width * UGELLO.x / FW) * dpr, oy = (R.top + R.height * (UGELLO.y + giu * CORSA) / FH) * dpr
+        restoNube += dt * 150; resto += dt * (stretto ? 620 : 1050)            // quanti al secondo, a qualsiasi frequenza di schermo
+        for (; restoNube >= 1; restoNube--) {                                  // nebbia morbida dietro ai caratteri
+          const a = Math.random() * 6.2832, v = Math.pow(Math.random(), 0.7) * 420 * u
+          segni.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, i: 0, d: (10 + Math.random() * 14) * u, vita: 0, dur: 1 + Math.random() * 0.9, nube: true })
+        }
+        for (; resto >= 1; resto--) {
+          const a = Math.random() * 6.2832, v = Math.pow(Math.random(), 0.6) * 760 * u
+          segni.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.72 + 30 * u, i: (Math.random() * SEGNI.length) | 0,
+            d: (5 + Math.random() * 6) * u, vita: 0, dur: 0.9 + Math.random() * 1.5 })
+        }
+        const r = 150 * u                                                     // bagliore corto sul foro mentre spruzza
+        cx.globalAlpha = 0.34; cx.drawImage(nube, ox - r, oy - r, r * 2, r * 2)
       }
-      for (let i = segni.length - 1; i >= 0; i--) {
-        const s = segni[i]; s.vita += dt
-        if (s.vita > s.dur) { segni.splice(i, 1); continue }
-        const fr = Math.pow(0.1, dt); s.vx *= fr; s.vy = s.vy * fr + 34 * u * dt
+      const fr = Math.pow(0.1, dt), peso = 34 * u * dt
+      let vivi = 0
+      for (let j = 0; j < segni.length; j++) {
+        const s = segni[j]; s.vita += dt
+        if (s.vita > s.dur) continue
+        segni[vivi++] = s
+        s.vx *= fr; s.vy = s.vy * fr + peso
         s.x += s.vx * dt; s.y += s.vy * dt; s.d += (s.nube ? 70 : 19) * u * dt
         const z = 1 - s.vita / s.dur
-        if (s.nube) {
-          const g = cx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.d)
-          g.addColorStop(0, `rgba(${rgb.current},${(0.07 * z * z).toFixed(4)})`); g.addColorStop(1, `rgba(${rgb.current},0)`)
-          cx.fillStyle = g; cx.beginPath(); cx.arc(s.x, s.y, s.d, 0, 6.2832); cx.fill(); continue
-        }
-        cx.font = `500 ${s.d.toFixed(1)}px "JetBrains Mono",ui-monospace,monospace`
-        cx.fillStyle = `rgba(${rgb.current},${(0.9 * z * Math.min(s.vita * 14, 1)).toFixed(3)})`
-        cx.fillText(s.c, s.x, s.y)
+        if (s.nube) { cx.globalAlpha = 0.07 * z * z; cx.drawImage(nube, s.x - s.d, s.y - s.d, s.d * 2, s.d * 2); continue }
+        const lato = s.d * CELLA / CORPO
+        cx.globalAlpha = 0.9 * z * Math.min(s.vita * 14, 1)
+        cx.drawImage(timbri, s.i * CELLA, 0, CELLA, CELLA, s.x - lato / 2, s.y - lato / 2, lato, lato)
       }
+      segni.length = vivi
+      cx.globalAlpha = 1
     }
     id = requestAnimationFrame(giro)
     return () => cancelAnimationFrame(id)
-  }, [scroll, coda, colpo, fermo])
+  }, [scroll, coda, fermo])
 
-  const tinta = (f: Fragranza) => `hue-rotate(${f.giro}deg) saturate(${f.sat}) brightness(${f.luce})`
-  const filtro = tinta(fragranza)
-  // cambio di fragranza: il colore non ruota (passerebbe da tinte di mezzo). Una copia della foto, sempre montata e già
-  // caricata, prende il colore di prima e sfuma sopra quello nuovo: così non c'è nessuno scatto all'inizio.
-  const velo = useRef<HTMLDivElement>(null), prima = useRef(fragranza)
+  // cambio di fragranza: una copia della bottiglia, sempre montata, prende la tinta di prima e sfuma sopra quella nuova.
+  // Così si passa da un colore all'altro senza tinte di mezzo e senza scatti.
+  const velo = useRef<HTMLDivElement>(null), veloFoto = useRef<HTMLImageElement>(null), veloElsa = useRef<HTMLImageElement>(null), prima = useRef(fragranza)
   useLayoutEffect(() => {
-    const v = velo.current!
-    if (prima.current !== fragranza) {
-      v.style.transition = 'none'; v.style.filter = tinta(prima.current); v.style.opacity = '1'
+    const v = velo.current!, vecchia = prima.current
+    if (vecchia !== fragranza) {
+      veloFoto.current!.src = S(`foto-${vecchia.id}.jpg`); veloElsa.current!.src = S(`elsa-${vecchia.id}.webp`)
+      v.style.setProperty('--luce', vecchia.colore)
+      v.style.transition = 'none'; v.style.opacity = '1'
       void v.offsetWidth                                           // fa partire la dissolvenza da opacità piena
       v.style.transition = 'opacity 1.1s cubic-bezier(.4,0,.2,1)'; v.style.opacity = '0'
       prima.current = fragranza
     }
   }, [fragranza])
-  const posElsa = { left: `${ELSA.x / FW * 100}%`, top: `${ELSA.y / FH * 100}%`, width: `${ELSA.w / FW * 100}%`, height: `${ELSA.h / FH * 100}%` }
+  const posElsa = { left: pct(ELSA.x, FW), top: pct(ELSA.y, FH), width: pct(ELSA.w, FW), height: pct(ELSA.h, FH) }
+  const posCav = { left: pct(CAV.x, FW), top: pct(CAV.y, FH), width: pct(CAV.w, FW), height: pct(CAV.h, FH) }
+  const foto = S(`foto-${fragranza.id}.jpg`)
   return (
     <div className="palco" ref={palco} aria-hidden="true">
       <div className="quadro" ref={quadro}>
-        <div className="foto" style={{ filter: filtro }}>
-          <img className="foto-base" src={S('foto-base.jpg')} alt="" width={FW} height={FH} onLoad={pronto} />
-          <svg className="foto-liquido" viewBox={`0 0 ${FW} ${FH}`}>
+        <div className="foto">
+          <img className="foto-base" src={foto} alt="" width={FW} height={FH} onLoad={pronto} decoding="async" />
+          {/* il liquido della foto, ridisegnato solo dentro il flacone interno con un'onda lenta che lo deforma */}
+          <svg className="foto-liquido" ref={onda} style={posCav} viewBox={`${CAV.x} ${CAV.y} ${CAV.w} ${CAV.h}`} preserveAspectRatio="none">
             <defs>
               <clipPath id="cav"><rect x={CAV.x} y={CAV.y} width={CAV.w} height={CAV.h} rx={CAV.r} /></clipPath>
-              <filter id="onda" x="-5%" y="-5%" width="110%" height="110%">
+              <filter id="onda" filterUnits="userSpaceOnUse" x={CAV.x} y={CAV.y} width={CAV.w} height={CAV.h}>
                 <feTurbulence type="fractalNoise" baseFrequency="0.011 0.03" numOctaves="2" seed="4" result="rumore">
                   {!fermo && <animate attributeName="baseFrequency" dur="11s" values="0.010 0.028;0.017 0.04;0.010 0.028" repeatCount="indefinite" />}
                 </feTurbulence>
                 <feDisplacementMap in="SourceGraphic" in2="rumore" scale="9" xChannelSelector="R" yChannelSelector="G" />
               </filter>
-              <radialGradient id="brace"><stop offset="0" stopColor="#ffb060" stopOpacity=".55" /><stop offset=".5" stopColor="#ff5a14" stopOpacity=".22" /><stop offset="1" stopColor="#ff3a00" stopOpacity="0" /></radialGradient>
             </defs>
-            {/* il liquido della foto, ridisegnato dentro il flacone interno con un'onda lenta che lo deforma */}
-            <g clipPath="url(#cav)">
-              <image href={S('foto-base.jpg')} width={FW} height={FH} filter="url(#onda)" />
-              <ellipse className="brace" cx="470" cy="770" rx="170" ry="130" fill="url(#brace)" />
-            </g>
+            <g clipPath="url(#cav)"><image href={foto} width={FW} height={FH} filter="url(#onda)" /></g>
           </svg>
-          <div className="foto-elsa" style={{ left: `${ELSA.x / FW * 100}%`, top: `${ELSA.y / FH * 100}%`, width: `${ELSA.w / FW * 100}%`, height: `${ELSA.h / FH * 100}%` }}>
-            <img ref={elsa} src={S('foto-elsa.webp')} alt="" />
-          </div>
+          <i className="foto-luce" style={{ '--luce': fragranza.colore } as React.CSSProperties} />
+          <div className="foto-elsa" style={posElsa}><img ref={elsa} src={S(`elsa-${fragranza.id}.webp`)} alt="" /></div>
         </div>
         <div className="foto foto-prima" ref={velo}>
-          <img className="foto-base" src={S('foto-base.jpg')} alt="" />
-          <i className="foto-prima-brace" />
-          <div className="foto-elsa" style={posElsa}><img src={S('foto-elsa.webp')} alt="" /></div>
+          <img className="foto-base" ref={veloFoto} src={foto} alt="" />
+          <i className="foto-luce ferma" />
+          <div className="foto-elsa" style={posElsa}><img ref={veloElsa} src={S(`elsa-${fragranza.id}.webp`)} alt="" /></div>
         </div>
+        <i className="foto-ombra" />
       </div>
       <canvas className="spruzzo" ref={tela} />
     </div>

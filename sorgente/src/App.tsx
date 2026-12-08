@@ -12,10 +12,11 @@ const GradientASCII = lazy(() => import('./reactbits/GradientASCII'))   // sfond
 import { FORMATO, FRAGRANZE, PEZZI, PREZZO, type Fragranza } from './dati'
 
 const B = import.meta.env.BASE_URL
+const STRETTO = '(max-aspect-ratio: 9/10)'
 const LOGO = `${B}img/logo-roccia-elixir.png`
 
 /* Quarto pezzo: niente foto. Il testo resta fermo in schermo mentre il disco 3D gli rotola sotto; lo scroll lo muove appena. */
-function Vinile() {
+function Vinile({ chiusura, arrivo }: { chiusura?: React.ReactNode; arrivo?: number }) {
   const scena = useRef<HTMLElement>(null)
   const [, nome, frase, righe] = PEZZI[3]
   useEffect(() => {
@@ -39,8 +40,9 @@ function Vinile() {
           <h3>{nome}</h3>
           <p>{frase}</p>
           <ul>{righe.map(r => <li key={r}>{r}</li>)}</ul>
+          {chiusura}
         </div>
-        <Disco verso={-1} guida={scena} />
+        <Disco verso={-1} guida={scena} arrivo={arrivo} />
       </div>
     </section>
   )
@@ -75,11 +77,17 @@ function Scelta({ scelta, scegli }: { scelta: Fragranza; scegli: (f: Fragranza) 
 
 export default function App() {
   const scroll = useRef(0)
-  const gesto = useRef<HTMLElement>(null), fine = useRef<HTMLElement>(null), coda = useRef(false), colpo = useRef(-1e9)
+  const gesto = useRef<HTMLElement>(null), fine = useRef<HTMLElement>(null), coda = useRef(false)
   const [sceso, setSceso] = useState(false)
   const [pronto, setPronto] = useState(false)
   const [scelta, setScelta] = useState(FRAGRANZE[0])
   const [fermo] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // telefono in verticale: tre sezioni sole (apertura, racconto, disco) e niente che pesi
+  const [stretto, setStretto] = useState(() => matchMedia(STRETTO).matches)
+  useEffect(() => {
+    const m = matchMedia(STRETTO), cambia = () => setStretto(m.matches)
+    m.addEventListener('change', cambia); return () => m.removeEventListener('change', cambia)
+  }, [])
   const fatto = useCallback(() => setPronto(true), [])
   useEffect(() => {
     const leggi = () => {
@@ -89,15 +97,16 @@ export default function App() {
       setSceso(scrollY > 24)
     }
     leggi()
+    const dopo = requestAnimationFrame(leggi)                       // dopo un cambio di impaginazione le misure sono nuove
     addEventListener('scroll', leggi, { passive: true }); addEventListener('resize', leggi)
-    return () => { removeEventListener('scroll', leggi); removeEventListener('resize', leggi) }
-  }, [])
+    return () => { cancelAnimationFrame(dopo); removeEventListener('scroll', leggi); removeEventListener('resize', leggi) }
+  }, [stretto])
   useEffect(() => { document.documentElement.style.setProperty('--brace', scelta.colore) }, [scelta])
   const apri = (f: Fragranza) => { setScelta(f); document.getElementById('odore')?.scrollIntoView({ behavior: fermo ? 'auto' : 'smooth' }) }
 
   return (
     <>
-      <Strati scroll={scroll} coda={coda} colpo={colpo} fermo={fermo} pronto={fatto} fragranza={scelta} />
+      <Strati scroll={scroll} coda={coda} fermo={fermo} pronto={fatto} fragranza={scelta} />
       <div className={`carica${pronto ? ' via' : ''}`} aria-hidden={pronto}>Forgiatura in corso</div>
 
       <ClickSpark sparkColor={[scelta.colore, '#ffffff']} sparkCount={10} sparkRadius={26} sparkSize={11} glow={0.6}>
@@ -115,24 +124,26 @@ export default function App() {
           <div className="testo">
             <span className="eyebrow">Elixir {scelta.n} · {scelta.codice}</span>
             <h1 className="h-display">La spada<br />nella roccia</h1>
-            <p className="lead">Roccia nera spaccata, un’elsa d’acciaio al posto del tappo, un vinile sotto i piedi. Tre elisir, una sola bottiglia.</p>
+            <p className="lead">{stretto
+              ? 'La spada non si estrae: si affonda. Due dita sulla guardia e il foro al centro dell’elsa spruzza. Tre elisir, una sola bottiglia.'
+              : 'Roccia nera spaccata, un’elsa d’acciaio al posto del tappo, un vinile sotto i piedi. Tre elisir, una sola bottiglia.'}</p>
             <Scelta scelta={scelta} scegli={setScelta} />
           </div>
         </section>
 
-        <section className="sez" id="gesto" ref={gesto}>
+        {!stretto && <section className="sez" id="gesto" ref={gesto}>
           <div className="testo">
             <span className="eyebrow">Il gesto</span>
             <h2 className="h2">Non si estrae.<br />Si affonda.</h2>
             <p className="lead">La spada non esce dalla roccia. Due dita sulla guardia, la lama scende, il foro al centro dell’elsa spruzza.</p>
           </div>
-        </section>
+        </section>}
 
         <div className="pieno">
           <section className="fascia" id="odore">
             <div className="fascia-sfondo" aria-hidden="true">
               {!fermo && <Suspense fallback={null}>
-                <GradientASCII colors={[scelta.colore, '#120c0a', scelta.colore]} shape="rise" characters=" .:+*RE01" cellSize={13} mouseInteraction={false} clickEffect="none" intro={false} dpr={1.5}
+                <GradientASCII colors={[scelta.colore, '#120c0a', scelta.colore]} shape="rise" characters=" .:+*RE01" cellSize={stretto ? 15 : 13} mouseInteraction={false} clickEffect="none" intro={false} dpr={1}
                   fontFamily={'"JetBrains Mono", ui-monospace, monospace'} />
               </Suspense>}
             </div>
@@ -147,6 +158,9 @@ export default function App() {
               <div><dt>Cuore</dt><dd><Pila scelta={scelta} di={f => f.cuore} /></dd></div>
               <div><dt>Fondo</dt><dd><Pila scelta={scelta} di={f => f.fondo} /></dd></div>
             </dl>
+            {stretto && <div className="odore-scatola">
+              {FRAGRANZE.map(f => <img key={f.id} className={f === scelta ? undefined : 'via'} src={`${B}img/scatole/${f.id}.webp`} alt={f === scelta ? `La scatola di ${f.nome}` : ''} width={566} height={1010} loading="lazy" decoding="async" />)}
+            </div>}
             <dl className="scheda">
               <div><dt>Scia</dt><dd><Pila scelta={scelta} di={f => f.scia} /></dd></div>
               <div><dt>Durata</dt><dd><Pila scelta={scelta} di={f => f.durata} /></dd></div>
@@ -156,6 +170,7 @@ export default function App() {
             </div>
           </section>
 
+          {!stretto && <>
           <Disco verso={1} />
 
           <section className="blocco largo" id="oggetto">
@@ -173,10 +188,11 @@ export default function App() {
               </article>
             ))}
           </section>
+          </>}
 
-          <Vinile />
+          <Vinile arrivo={stretto ? 0.5 : 1} chiusura={stretto && <p className="prezzo vinile-prezzo"><ShinyText color={scelta.colore} shineColor="#ffffff" speed={2.4} delay={1.4}>{PREZZO}</ShinyText><span>{FORMATO}</span></p>} />
 
-          <section className="blocco largo" id="elisir">
+          {!stretto && <section className="blocco largo" id="elisir">
             <span className="eyebrow">La collezione</span>
             <h2 className="h2">Tre elisir</h2>
             <ul className="elisir">
@@ -185,7 +201,7 @@ export default function App() {
                   <button type="button" onClick={() => apri(f)} style={{ '--c': f.colore } as CSSProperties} aria-label={`${f.nome}: leggi i sentori`}>
                     <span className="el-foto">
                       {!fermo && <Suspense fallback={null}>
-                        <GradientASCII className="el-sfondo" colors={[f.colore, '#0b0909', f.colore]} shape="rise" characters=" .:+*RE01" cellSize={11} mouseInteraction scrambleRadius={0.22} clickEffect="wave" intro={false} dpr={1.5}
+                        <GradientASCII className="el-sfondo" colors={[f.colore, '#0b0909', f.colore]} shape="rise" characters=" .:+*RE01" cellSize={11} mouseInteraction scrambleRadius={0.22} clickEffect="wave" intro={false} dpr={1}
                           fontFamily={'"JetBrains Mono", ui-monospace, monospace'} />
                       </Suspense>}
                       <img src={`${B}img/scatole/${f.id}.webp`} alt={`La scatola di ${f.nome}`} width={566} height={1010} loading="lazy" />
@@ -201,11 +217,11 @@ export default function App() {
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
 
         </div>
 
-        <section className="sez" id="fine" ref={fine}>
+        {!stretto && <section className="sez" id="fine" ref={fine}>
           <div className="testo">
             <span className="eyebrow"><Pila scelta={scelta} di={f => `${f.nome} · ${f.codice}`} /></span>
             <h2 className="h2">Scegli<br />il tuo elisir.</h2>
@@ -213,7 +229,7 @@ export default function App() {
             <p className="prezzo"><ShinyText color={scelta.colore} shineColor="#ffffff" speed={2.4} delay={1.4}>{PREZZO}</ShinyText><span>{FORMATO}</span></p>
             <Scelta scelta={scelta} scegli={setScelta} />
           </div>
-        </section>
+        </section>}
       </main>
 
       <footer className="foot">
