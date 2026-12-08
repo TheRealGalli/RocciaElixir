@@ -25,7 +25,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .nav.is-scrolled{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom-color:color-mix(in srgb,var(--re1) 14%,transparent)}
 .nav-bar{display:flex;align-items:center;gap:28px;height:51px;padding:0 48px}
 .nav-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;height:32px}
-.nav-brand img{width:auto;height:32px;border-radius:0;object-fit:contain;display:block}
+.nav-brand img{width:32px;height:32px;display:block}
 .nav-brand span{font:900 18px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink)}
 @media(max-width:900px){.nav-bar{padding:0 var(--pad)}}
 @media(max-width:420px){.nav-bar{gap:12px;height:62px}.nav-brand span{letter-spacing:.04em}}
@@ -38,6 +38,18 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .foot-riga nav{display:flex;flex-wrap:wrap;gap:8px 22px}
 .foot-riga a{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);padding:10px 0}
 .foot-riga a:hover{color:var(--re1)}
+/* striscia Roccia Industries, uguale sui quattro siti */
+.ri{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;padding:0 12px;text-align:center}
+.ri .ri-nome{margin:0;padding:0;font:500 clamp(9px,1.5vw,12px)/1 'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;opacity:1;white-space:nowrap}
+.ri .ri-nome span{color:rgba(245,241,236,.62)}
+.ri .ri-gemme{display:flex;justify-content:center;align-items:center;gap:0 clamp(10px,2.6vw,24px);list-style:none;margin:0;padding:0}
+.ri .ri-gemme li{margin:0;padding:0}
+.ri .ri-gemme a,.ri .ri-gemme .ri-vuota{display:inline-flex;align-items:center;gap:8px;padding:6px 0;font:500 clamp(9px,1.4vw,11px)/1 'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,241,236,.66);text-decoration:none;transition:color .2s}
+.ri .ri-gemme li i{display:block;width:9px;height:9px;rotate:45deg;background:var(--g);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 12px var(--g)}
+.ri .ri-gemme a:hover,.ri .ri-gemme a[aria-current]{color:#F5F1EC}
+.ri .ri-gemme .ri-vuota i{background:none;box-shadow:none;border:1px solid rgba(245,241,236,.38)}
+@media(max-width:520px){.ri .ri-nome span{display:none}.ri .ri-gemme a{letter-spacing:.08em;gap:6px}}
+.foot-bands{position:relative}
 .foot-bands i{display:block;height:clamp(30px,5.4vw,84px)}
 .foot-bands i:nth-child(1){background:var(--re1)}
 .foot-bands i:nth-child(2){background:var(--re2)}

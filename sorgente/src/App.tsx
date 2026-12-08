@@ -13,7 +13,7 @@ import { FORMATO, FRAGRANZE, PEZZI, PREZZO, type Fragranza } from './dati'
 
 const B = import.meta.env.BASE_URL
 const STRETTO = '(max-aspect-ratio: 9/10)'
-const LOGO = `${B}img/logo-roccia-elixir.png`
+const LOGO = `${B}img/logo-roccia-elixir.png?v=2`
 
 /* Quarto pezzo: niente foto. Il testo resta fermo in schermo mentre il disco 3D gli rotola sotto; lo scroll lo muove appena. */
 function Vinile() {
@@ -245,10 +245,17 @@ export default function App() {
 
       <footer className="foot">
         <div className="foot-riga">
-          <p>Un concept del nuovo king del rap.</p>
+          <p>Per volere del King del Rap.</p>
           <nav aria-label="Note legali"><a href="termini.html">Termini di servizio</a><a href="privacy.html">Privacy policy</a></nav>
         </div>
-        <div className="foot-bands" aria-hidden="true"><i /><i /><i /><i /></div>
+        <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><p className="ri-nome">Roccia Industries<span> · proprietà del King del Rap</span></p><ul className="ri-gemme">
+            <li><a href="https://www.rocciamusic.com" style={{ '--g': '#28A833' } as CSSProperties} title="RocciaMusic.com · gemma del Tempo"><i />Music</a></li>
+            <li><a href="https://rocciagames.com" style={{ '--g': '#E3000F' } as CSSProperties} title="RocciaGames.com · gemma della Realtà"><i />Games</a></li>
+            <li><a href="https://rocciacards.com" style={{ '--g': '#47BCF6' } as CSSProperties} title="RocciaCards.com · gemma dello Spazio"><i />Cards</a></li>
+            <li><a href="./" aria-current="page" style={{ '--g': '#A06BEB' } as CSSProperties} title="RocciaElixir.com · gemma del Potere"><i />Elixir</a></li>
+            <li className="ri-vuota" aria-hidden="true"><i /></li>
+            <li className="ri-vuota" aria-hidden="true"><i /></li>
+          </ul></div></div>
       </footer>
       </ClickSpark>
     </>

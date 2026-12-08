@@ -1,6 +1,6 @@
 # RocciaElixir
 
-Sito di Roccia Elixir: la prima bottiglia, «la spada nella roccia». Concept di RocciaMusic.com, non in vendita.
+Sito di Roccia Elixir: la prima bottiglia, «la spada nella roccia». Una casa di Roccia Industries, accanto a RocciaMusic.com, RocciaGames.com e RocciaCards.com.
 
 ## Com'è fatto
 
@@ -19,6 +19,10 @@ cd sorgente && npm install && npm run dev
 La scena è in `sorgente/src/Scena.tsx`: in cima ci sono le misure del montaggio e le tappe dello scroll.
 I testi sono in `sorgente/src/App.tsx`.
 
+## Pubblicare
+
+`./pubblica.sh` costruisce da `sorgente/` e sostituisce in radice solo `index.html` e `assets/` (provato il 9 dicembre 2026). `img/`, `fonts/`, `modelli/`, `CNAME` e le pagine legali restano come sono; lo script avvisa se le due copie delle pagine legali non coincidono. Poi commit e push.
+
 ## Rifare un modello
 
 ```bash
@@ -30,7 +34,6 @@ Per il flacone, dopo la riduzione: `strumenti/flacone_taglia_collo.py` (toglie i
 ## Da fare
 
 - La pompa con il tubicino è provvisoria (cilindri): manca il modello definitivo.
-- `pubblica.sh` è copiato da RocciaCards e non è ancora stato provato qui.
 
 ## Pagina (dicembre 2026)
 

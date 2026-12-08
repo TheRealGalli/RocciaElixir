@@ -4,9 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Termini · RocciaElixir.com</title>
-<meta name="description" content="Termini di servizio di RocciaElixir.com: fragranze concept, non in vendita, prezzi indicativi." />
+<meta name="description" content="Termini di servizio di RocciaElixir.com: dal sito non si conclude alcun contratto, i prezzi sono indicativi." />
 <meta name="theme-color" content="#060505" />
-<link rel="icon" type="image/png" sizes="96x96" href="img/icona-96.png" />
+<link rel="icon" type="image/png" sizes="96x96" href="img/icona-96.png?v=2" />
+<link rel="apple-touch-icon" href="img/icona-180.png?v=2" />
 <style>
 @font-face{font-family:'Anton';src:url(fonts/anton.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Manrope Variable';src:url(fonts/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
@@ -20,7 +21,7 @@ a:hover{color:#F5F1EC}
 .nav{border-bottom:1px solid rgba(160,107,235,.14)}
 .nav-bar{display:flex;align-items:center;height:51px;padding:0 20px}
 .nav-brand{display:inline-flex;align-items:center;gap:10px;height:32px;text-decoration:none;flex-shrink:0}
-.nav-brand img{width:auto;height:32px;object-fit:contain;display:block}
+.nav-brand img{width:32px;height:32px;display:block}
 .nav-brand span{font:900 18px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:#F5F1EC}
 main{max-width:calc(68ch + 40px);margin:0 auto;padding:40px 20px 64px}
 h1{font:400 clamp(40px,11vw,72px)/.95 'Anton','Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0 0 14px}
@@ -34,6 +35,17 @@ strong{color:#F5F1EC;font-weight:700}
 .foot-links a{display:inline-block;padding:12px 4px;color:#CFC6BC;text-decoration:none}
 .foot-links a:hover{color:#F5F1EC}
 .foot-links a[aria-current]{color:#FF6A1A}
+.ri{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;padding:0 12px;text-align:center}
+.ri .ri-nome{margin:0;padding:0;font:500 clamp(9px,1.5vw,12px)/1 'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;opacity:1;white-space:nowrap}
+.ri .ri-nome span{color:rgba(245,241,236,.62)}
+.ri .ri-gemme{display:flex;justify-content:center;align-items:center;gap:0 clamp(10px,2.6vw,24px);list-style:none;margin:0;padding:0}
+.ri .ri-gemme li{margin:0;padding:0}
+.ri .ri-gemme a,.ri .ri-gemme .ri-vuota{display:inline-flex;align-items:center;gap:8px;padding:6px 0;font:500 clamp(9px,1.4vw,11px)/1 'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,241,236,.66);text-decoration:none;transition:color .2s}
+.ri .ri-gemme li i{display:block;width:9px;height:9px;rotate:45deg;background:var(--g);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 12px var(--g)}
+.ri .ri-gemme a:hover,.ri .ri-gemme a[aria-current]{color:#F5F1EC}
+.ri .ri-gemme .ri-vuota i{background:none;box-shadow:none;border:1px solid rgba(245,241,236,.38)}
+@media(max-width:520px){.ri .ri-nome span{display:none}.ri .ri-gemme a{letter-spacing:.08em;gap:6px}}
+.foot-bands{position:relative}
 .foot-bands i{display:block;height:clamp(30px,5.4vw,84px)}
 .foot-bands i:nth-child(1){background:#A06BEB}
 .foot-bands i:nth-child(2){background:#7A45C8}
@@ -48,47 +60,47 @@ main{padding:72px 20px 88px}
 <body>
 <header class="nav">
 <div class="nav-bar">
-<a class="nav-brand" href="./" aria-label="RocciaElixir.com, torna alla home"><img src="img/logo-roccia-elixir.png" alt="" height="32" /><span>RocciaElixir.com</span></a>
+<a class="nav-brand" href="./" aria-label="RocciaElixir.com, torna alla home"><img src="img/logo-roccia-elixir.png?v=2" alt="" width="32" height="32" /><span>RocciaElixir.com</span></a>
 </div>
 </header>
 <main>
 <h1>Termini di servizio</h1>
-<p class="date">Ultimo aggiornamento: 8 dicembre 2026</p>
+<p class="date">Ultimo aggiornamento: 9 dicembre 2026</p>
 
 <h2>1. Che cos'è RocciaElixir</h2>
-<p>RocciaElixir.com è un sito vetrina. Presenta tre fragranze del progetto Roccia: <strong>BRACE</strong>, <strong>TIRANNO</strong> e <strong>CORONA</strong>. Roccia Elixir è un concept del nuovo king del rap.</p>
-<p>Il sito mostra solo immagini e testo: i flaconi, le note olfattive e l'idea che c'è dietro ogni fragranza.</p>
+<p>RocciaElixir.com è la casa delle fragranze di Roccia Industries: <strong>BRACE</strong>, <strong>TIRANNO</strong> e <strong>CORONA</strong>. Roccia Elixir esiste per volere del King del Rap.</p>
+<p>Il sito mostra immagini e testo: i flaconi, le note olfattive e l'idea che sta dietro ogni fragranza.</p>
 
-<h2>2. Nessuna vendita</h2>
-<p><strong>Le fragranze non sono in vendita.</strong> RocciaElixir.com non è un negozio: non c'è carrello, non c'è tasto di acquisto, non ci si può registrare e non si possono fare ordini o prenotazioni. Visitando il sito non si conclude alcun contratto.</p>
+<h2>2. Qui non si compra</h2>
+<p><strong>Dal sito non si conclude alcun contratto.</strong> Non c'è carrello, non c'è tasto di acquisto, non ci si registra e non si fanno ordini né prenotazioni. Quando il King aprirà le porte, il tasto comparirà.</p>
 
 <h2>3. Prezzi indicativi</h2>
-<p>I prezzi mostrati sul sito fanno parte del concept e sono indicativi. Non costituiscono offerta al pubblico ai sensi dell'art. 1336 del Codice civile, né una proposta di vendita o un impegno a vendere a quelle condizioni. Possono cambiare o essere tolti in qualsiasi momento.</p>
+<p>I prezzi mostrati sul sito sono indicativi. Non costituiscono offerta al pubblico ai sensi dell'art. 1336 del Codice civile, né una proposta di vendita o un impegno a vendere a quelle condizioni. Possono cambiare o essere tolti in qualsiasi momento.</p>
 
 <h2>4. Descrizioni e immagini</h2>
 <ul>
-<li><strong>Un concept.</strong> Flaconi, nomi, note olfattive, formati e confezioni sono la rappresentazione di un'idea, non la scheda di un prodotto in commercio.</li>
+<li><strong>Un'idea, non una scheda.</strong> Flaconi, nomi, note olfattive, formati e confezioni sono la rappresentazione di un'idea, non la scheda di un prodotto in commercio.</li>
 <li><strong>Immagini.</strong> Le immagini sono illustrative. Un eventuale prodotto reale potrebbe essere diverso da quello mostrato.</li>
-<li><strong>Cosa non è garantito.</strong> Non garantiamo che le fragranze vengano prodotte o messe in vendita, né quando.</li>
+<li><strong>Nessuna promessa sui tempi.</strong> Il King non garantisce che le fragranze vengano prodotte o messe in commercio, né quando.</li>
 </ul>
 
-<h2>5. Se un giorno saranno in vendita</h2>
-<p>Se le fragranze dovessero essere messe in vendita, prima dell'apertura pubblicheremo qui le condizioni di vendita complete: prezzi definitivi, modalità di pagamento, spedizione, tempi di consegna, resi e contatti. Agli acquisti fatti da consumatori si applicheranno i diritti previsti dal Codice del Consumo, compreso il recesso entro 14 giorni.</p>
+<h2>5. Il giorno in cui si apriranno le porte</h2>
+<p>Se le fragranze saranno messe in commercio, prima dell'apertura qui saranno pubblicate le condizioni di vendita complete: prezzi definitivi, modalità di pagamento, spedizione, tempi di consegna, resi e contatti. Agli acquisti fatti da consumatori si applicheranno i diritti previsti dal Codice del Consumo, compreso il recesso entro 14 giorni.</p>
 
 <h2>6. Marchi e contenuti</h2>
-<p>I nomi, i testi, le immagini, la grafica e il codice del sito appartengono al progetto Roccia. Puoi condividere il link al sito; per ogni altro uso dei contenuti serve un permesso.</p>
+<p>Nomi, testi, immagini, grafica e codice del sito appartengono a Roccia Industries. Puoi condividere il link al sito; per ogni altro uso dei contenuti serve un permesso.</p>
 
 <h2>7. Uso del sito</h2>
-<p>Il sito è offerto così com'è. Facciamo del nostro meglio perché le informazioni siano corrette, ma possono esserci errori o momenti in cui il sito non è raggiungibile.</p>
+<p>Il sito è offerto così com'è. Il King vuole che le informazioni siano corrette, ma possono esserci errori o momenti in cui il sito non è raggiungibile.</p>
 
 <h2>8. Legge applicabile e modifiche</h2>
-<p>Questi termini sono regolati dalla legge italiana. Possiamo aggiornarli: la versione valida è quella pubblicata in questa pagina, con la data indicata in alto.</p>
+<p>Questi termini sono regolati dalla legge italiana. Possono essere aggiornati: vale la versione pubblicata in questa pagina, con la data indicata in alto.</p>
 
 <a class="back" href="./">← Torna a RocciaElixir.com</a>
 </main>
 <footer>
 <nav class="foot-links" aria-label="Pagine del sito"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="termini.html" aria-current="page">Termini</a></nav>
-<div class="foot-bands" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="foot-bands"><i></i><i></i><i></i><i></i><div class="ri"><p class="ri-nome">Roccia Industries<span> · proprietà del King del Rap</span></p><ul class="ri-gemme"><li><a href="https://www.rocciamusic.com" style="--g:#28A833" title="RocciaMusic.com · gemma del Tempo"><i></i>Music</a></li><li><a href="https://rocciagames.com" style="--g:#E3000F" title="RocciaGames.com · gemma della Realtà"><i></i>Games</a></li><li><a href="https://rocciacards.com" style="--g:#47BCF6" title="RocciaCards.com · gemma dello Spazio"><i></i>Cards</a></li><li><a href="./" aria-current="page" style="--g:#A06BEB" title="RocciaElixir.com · gemma del Potere"><i></i>Elixir</a></li><li class="ri-vuota" aria-hidden="true"><i></i></li><li class="ri-vuota" aria-hidden="true"><i></i></li></ul></div></div>
 </footer>
 </body>
 </html>
