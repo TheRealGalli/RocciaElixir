@@ -24,6 +24,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;border-bottom:1px solid transparent;transition:background-color .4s var(--ease),border-color .4s var(--ease)}
 .nav.is-scrolled{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom-color:color-mix(in srgb,var(--re1) 14%,transparent)}
 .nav-bar{display:flex;align-items:center;gap:28px;height:51px;padding:0 48px}
+.nav-ig{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-12px;color:var(--ink);transition:color .25s var(--ease)}
+.nav-ig:hover{color:var(--re1)}
 .nav-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;height:32px}
 .nav-brand img{width:32px;height:32px;display:block}
 .nav-brand span{font:900 18px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink)}
