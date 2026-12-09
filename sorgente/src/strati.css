@@ -18,7 +18,8 @@
 .spruzzo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 @media (max-aspect-ratio:9/10){
-  .palco{place-items:start center}
+  /* altezza fissa: quando le barre del browser entrano ed escono la scena non si ridimensiona */
+  .palco{place-items:start center;bottom:auto;height:100vh;height:100lvh}
   .quadro{height:auto;width:min(112vw,74svh);margin-top:max(34px,3svh)}
 }
 @media(prefers-reduced-motion:reduce){.foto-luce{animation:none;opacity:.6}}

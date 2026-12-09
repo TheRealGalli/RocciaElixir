@@ -29,6 +29,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
   useEffect(() => { FRAGRANZE.forEach(f => { new Image().src = S(`foto-${f.id}.jpg`); new Image().src = S(`elsa-${f.id}.webp`) }) }, [])
 
   useEffect(() => {
+    let pPrima = -1, mosso = 0, inPausa = false
     let id = 0, prima = performance.now(), visto = true, pulita = true, mossa = '', premuta = '', u = 1, resto = 0, restoNube = 0
     const segni: Segno[] = []
     const c = tela.current!, cx = c.getContext('2d')!
@@ -60,6 +61,10 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
         if (visibile) onda.current?.unpauseAnimations(); else { onda.current?.pauseAnimations(); segni.length = 0 }
       }
       if (!visibile) return
+      // sul telefono, mentre il dito scorre, l'onda del liquido si ferma: il testo sopra scorre senza sfarfallii
+      if (p !== pPrima) { pPrima = p; mosso = ora }
+      const scorre = innerWidth / innerHeight < 0.9 && ora - mosso < 180
+      if (scorre !== inPausa) { inPausa = scorre; if (scorre) onda.current?.pauseAnimations(); else onda.current?.unpauseAnimations() }
       const stretto = innerWidth / innerHeight < 0.9
       const k = inCoda ? 0 : liscia(stringi(p, 0, 1))
       // --- posizione e zoom del quadro
@@ -80,7 +85,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
         if (!pulita) { cx.clearRect(0, 0, c.width, c.height); pulita = true }
         return
       }
-      const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr)
+      const dpr = Math.min(devicePixelRatio || 1, stretto ? 1.25 : 1.5), W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr)   // misure della tela, non della finestra: sul telefono la finestra cambia altezza mentre si scorre
       if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
       if (tinta !== rgb.current) prepara()
       cx.clearRect(0, 0, W, H); pulita = false
