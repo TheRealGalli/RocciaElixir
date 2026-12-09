@@ -246,7 +246,7 @@ export default function App() {
 
       <footer className="foot">
         <p className="foot-motto">Il potere del King non ha bisogno di muscoli.</p>
-        <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome"><img className="ri-logo" src={LOGO} alt="" width={24} height={24} />Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
+        <div className="foot-bands"><i /><i /><i /><i /><div className="ri"><div className="ri-riga"><p className="ri-nome"><b>©</b>Roccia Industries<span> · proprietà del King del Rap</span></p><nav className="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html">Privacy</a></nav></div><ul className="ri-gemme">
             <li><a href="https://www.rocciamusic.com" style={{ '--g': '#28A833' } as CSSProperties} title="RocciaMusic.com · gemma del Tempo"><i />Music</a></li>
             <li><a href="https://rocciagames.com" style={{ '--g': '#E3000F' } as CSSProperties} title="RocciaGames.com · gemma della Realtà"><i />Games</a></li>
             <li><a href="https://rocciacards.com" style={{ '--g': '#47BCF6' } as CSSProperties} title="RocciaCards.com · gemma dello Spazio"><i />Cards</a></li>
