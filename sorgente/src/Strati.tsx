@@ -22,7 +22,7 @@ type Segno = { x: number; y: number; vx: number; vy: number; i: number; d: numbe
 
 export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scroll: { current: number }; coda: { current: boolean }; fermo: boolean; pronto: () => void; fragranza: Fragranza }) {
   const palco = useRef<HTMLDivElement>(null), quadro = useRef<HTMLDivElement>(null), onda = useRef<SVGSVGElement>(null)
-  const elsa = useRef<HTMLImageElement>(null), tela = useRef<HTMLCanvasElement>(null)
+  const elsa = useRef<HTMLImageElement>(null), tela = useRef<HTMLCanvasElement>(null), nebbia = useRef<HTMLElement>(null)
   const rgb = useRef(fragranza.rgb); rgb.current = fragranza.rgb
 
   // le altre due tinte si scaricano subito, così il cambio di fragranza non aspetta la rete
@@ -30,6 +30,10 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
 
   useEffect(() => {
     let pPrima = -1, mosso = 0, inPausa = false
+    let topo = false, mx = 0, my = 0, fx = -1, fy = -1, velo = ''      // nebbia colorata: segue il puntatore, altrimenti vaga piano
+    const punta = (e: PointerEvent) => { if (e.pointerType === 'mouse') { topo = true; mx = e.clientX; my = e.clientY } }
+    addEventListener('pointermove', punta, { passive: true })
+    let ps = -1, armato = true, spruzzaFino = 0                   // scorrimento ammorbidito; lo spruzzo parte una volta sola per discesa
     let id = 0, prima = performance.now(), visto = true, pulita = true, mossa = '', premuta = '', u = 1, resto = 0, restoNube = 0
     const segni: Segno[] = []
     const c = tela.current!, cx = c.getContext('2d')!
@@ -51,8 +55,9 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
 
     const giro = (ora: number) => {
       id = requestAnimationFrame(giro)
-      const dt = Math.min((ora - prima) / 1000, 0.05); prima = ora
+      const vero = Math.min((ora - prima) / 1000, 0.5), dt = Math.min(vero, 0.05); prima = ora
       const t = ora / 1000, p = scroll.current
+      ps = ps < 0 || fermo ? p : ps + (p - ps) * (1 - Math.exp(-vero * 9))  // insegue lo scroll senza scatti (rotella, tastiera)
       const inCoda = coda.current                               // in fondo alla pagina la bottiglia torna, intera
       const visibile = p < 2.3 || inCoda
       if (visibile !== visto) {                                 // fuori scena si ferma tutto, anche l'onda del liquido
@@ -66,21 +71,33 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
       const scorre = innerWidth / innerHeight < 0.9 && ora - mosso < 180
       if (scorre !== inPausa) { inPausa = scorre; if (scorre) onda.current?.pauseAnimations(); else onda.current?.unpauseAnimations() }
       const stretto = innerWidth / innerHeight < 0.9
-      const k = inCoda ? 0 : liscia(stringi(p, 0, 1))
+      const k = inCoda ? 0 : liscia(stringi(ps, 0, 1))
       // --- posizione e zoom del quadro
       const q = quadro.current!
       const lato = stretto ? 0 : (1 - 0.2 * k) * innerWidth * 0.21
       const su = fermo ? 0 : Math.sin(t * 0.7) * 3 * (1 - k)
       const m = `translate3d(${lato.toFixed(1)}px,${su.toFixed(1)}px,0) scale(${(1 + (stretto ? 0.5 : 1.05) * k).toFixed(3)})`
       if (m !== mossa) q.style.transform = mossa = m
-      // --- elsa premuta, a ciclo: su schermo largo nella sezione del gesto, sul telefono già in apertura
-      const attivo = !fermo && !inCoda && (stretto ? p < 0.5 : p > 0.62 && p < 1.45)
-      const f = (t % 2.6) / 2.6
-      const giu = attivo ? liscia(f < 0.06 ? f / 0.06 : f < 0.24 ? 1 : f < 0.38 ? 1 - (f - 0.24) / 0.14 : 0) : 0
+      // --- nebbia: un alone nel colore dell'elisir, sopra foto e fondo insieme, così la foto non stacca dal nero
+      const gx = topo ? mx : innerWidth * (stretto ? 0.5 : 0.68) + (fermo ? 0 : Math.cos(t * 0.23) * innerWidth * 0.16)
+      const gy = topo ? my : innerHeight * 0.42 + (fermo ? 0 : Math.sin(t * 0.31) * innerHeight * 0.13)
+      const passo = fx < 0 ? 1 : 1 - Math.exp(-vero * 2.6)
+      fx += (gx - fx) * passo; fy += (gy - fy) * passo
+      const n = `translate3d(${fx.toFixed(1)}px,${fy.toFixed(1)}px,0)`
+      if (n !== velo && nebbia.current) nebbia.current.style.transform = velo = n
+      // --- l'elsa scende con lo scroll: comincia quando compare «si affonda» e arriva in fondo poco prima che il testo sia al centro.
+      //     Risalendo torna su. Niente ciclo a tempo: la posizione dipende solo da dove si è nella pagina.
+      const da = stretto ? 0.05 : 0.35, a = stretto ? 0.4 : 0.9
+      const giu = fermo || inCoda ? 0 : liscia((stringi(ps, da, a) - da) / (a - da))
+      if (inCoda && (spruzzaFino || segni.length)) { spruzzaFino = 0; segni.length = 0 }   // in fondo alla pagina la bottiglia torna pulita
+      if (!fermo && !inCoda) {
+        if (armato && ps >= a - 0.02) { armato = false; spruzzaFino = ora + 520 }      // in fondo alla corsa: uno spruzzo solo
+        else if (!armato && ps < da + (a - da) * 0.45) armato = true                    // risaliti a metà corsa: si ricarica
+      }
       const e = `translate3d(0,${(giu * CORSA / ELSA.h * 100).toFixed(2)}%,0)`
       if (e !== premuta) elsa.current!.style.transform = premuta = e
       // --- spruzzo: una nuvola di caratteri che esce dall'ugello verso chi guarda, quindi si allarga in tutte le direzioni
-      const fuori = attivo && f > 0.045 && f < 0.24
+      const fuori = !fermo && !inCoda && ora < spruzzaFino
       if (!fuori && !segni.length) {                                         // niente in aria: la tela si pulisce una volta e basta
         if (!pulita) { cx.clearRect(0, 0, c.width, c.height); pulita = true }
         return
@@ -124,7 +141,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
       cx.globalAlpha = 1
     }
     id = requestAnimationFrame(giro)
-    return () => cancelAnimationFrame(id)
+    return () => { cancelAnimationFrame(id); removeEventListener('pointermove', punta) }
   }, [scroll, coda, fermo])
 
   // cambio di fragranza: una copia della bottiglia, sempre montata, prende la tinta di prima e sfuma sopra quella nuova.
@@ -172,6 +189,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
         </div>
         <i className="foto-ombra" />
       </div>
+      <i className="nebbia" ref={nebbia} />
       <canvas className="spruzzo" ref={tela} />
     </div>
   )
