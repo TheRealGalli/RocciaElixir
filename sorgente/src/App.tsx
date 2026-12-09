@@ -251,8 +251,8 @@ export default function App() {
             <li><a href="https://rocciagames.com" style={{ '--g': '#E3000F' } as CSSProperties} title="RocciaGames.com · gemma della Realtà"><i />Games</a></li>
             <li><a href="https://rocciacards.com" style={{ '--g': '#47BCF6' } as CSSProperties} title="RocciaCards.com · gemma dello Spazio"><i />Cards</a></li>
             <li><a href="./" aria-current="page" style={{ '--g': '#A06BEB' } as CSSProperties} title="RocciaElixir.com · gemma del Potere"><i />Elixir</a></li>
-            <li className="ri-vuota" aria-hidden="true"><i /></li>
-            <li className="ri-vuota" aria-hidden="true"><i /></li>
+            <li><a href="https://rocciakarats.com" style={{ '--g': '#FFD23F' } as CSSProperties} title="RocciaKarats.com · gemma della Mente"><i />Karats</a></li>
+            <li><a href="https://rocciatech.com" style={{ '--g': '#F28C28' } as CSSProperties} title="RocciaTech.com · gemma dell'Anima"><i />Tech</a></li>
           </ul></div></div>
       </footer>
       </ClickSpark>
