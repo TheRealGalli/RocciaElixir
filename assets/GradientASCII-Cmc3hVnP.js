@@ -1,4 +1,4 @@
-import{n as e,r as t,t as n}from"./index-CfViXijJ.js";var r=t(e(),1),i=n(),a=8,o=4,s=24,c=1.2,l=.7,u=.015,ee=2.4,d=60,f=100,p=16,m=.78,h=[`#1e3fd8`,`#f6f8ff`,`#a5d8ff`,`#38bdf8`],g=` =+xX0S8#@`,_=`"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`,v={horizon:0,pinch:1,rise:2,eclipse:3},y={none:0,wave:1,burst:2},b=`#version 300 es
+import{n as e,r as t,t as n}from"./index-BP2Vk3hf.js";var r=t(e(),1),i=n(),a=8,o=4,s=24,c=1.2,l=.7,u=.015,ee=2.4,d=60,f=100,p=16,m=.78,h=[`#1e3fd8`,`#f6f8ff`,`#a5d8ff`,`#38bdf8`],g=` =+xX0S8#@`,_=`"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`,v={horizon:0,pinch:1,rise:2,eclipse:3},y={none:0,wave:1,burst:2},b=`#version 300 es
 out vec2 vUv;
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));

@@ -4,7 +4,7 @@ export type Fragranza = {
   id: string; n: string; codice: string; nome: string; colore: string; rgb: string; giro: number; sat: number; luce: number
   famiglia: string; motto: string; testo: string; testa: string; cuore: string; fondo: string; scia: string; durata: string
 }
-export const PREZZO = '128,98 €'
+export const PREZZO = '128,80 €'
 export const FORMATO = '100 ml · Extrait de Parfum · 32%'
 export const FRAGRANZE: Fragranza[] = [
   {
