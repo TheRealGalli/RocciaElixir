@@ -26,7 +26,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
   const rgb = useRef(fragranza.rgb); rgb.current = fragranza.rgb
 
   // le altre due tinte si scaricano subito, così il cambio di fragranza non aspetta la rete
-  useEffect(() => { FRAGRANZE.forEach(f => { new Image().src = S(`foto-${f.id}.jpg?v=2`); new Image().src = S(`elsa-${f.id}.webp`) }) }, [])
+  useEffect(() => { FRAGRANZE.forEach(f => { new Image().src = S(`foto-${f.id}.jpg?v=3`); new Image().src = S(`elsa-${f.id}.webp`) }) }, [])
 
   useEffect(() => {
     let pPrima = -1, mosso = 0, inPausa = false
@@ -150,7 +150,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
   useLayoutEffect(() => {
     const v = velo.current!, vecchia = prima.current
     if (vecchia !== fragranza) {
-      veloFoto.current!.src = S(`foto-${vecchia.id}.jpg?v=2`); veloElsa.current!.src = S(`elsa-${vecchia.id}.webp`)
+      veloFoto.current!.src = S(`foto-${vecchia.id}.jpg?v=3`); veloElsa.current!.src = S(`elsa-${vecchia.id}.webp`)
       v.style.setProperty('--luce', vecchia.colore)
       v.style.transition = 'none'; v.style.opacity = '1'
       void v.offsetWidth                                           // fa partire la dissolvenza da opacità piena
@@ -160,7 +160,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
   }, [fragranza])
   const posElsa = { left: pct(ELSA.x, FW), top: pct(ELSA.y, FH), width: pct(ELSA.w, FW), height: pct(ELSA.h, FH) }
   const posCav = { left: pct(CAV.x, FW), top: pct(CAV.y, FH), width: pct(CAV.w, FW), height: pct(CAV.h, FH) }
-  const foto = S(`foto-${fragranza.id}.jpg?v=2`)
+  const foto = S(`foto-${fragranza.id}.jpg?v=3`)
   return (
     <div className="palco" ref={palco} aria-hidden="true">
       <div className="quadro" ref={quadro}>
