@@ -43,5 +43,5 @@ export const PEZZI: [string, string, string, string[], number][] = [
   ['elsa', 'Elsa', 'Il tappo è il pulsante. Non si sfila: si preme con due dita sulla guardia.', ['acciaio satinato', 'corsa 9 mm', 'foro al centro della guardia'], .73],
   ['tondo', 'Sigillo', 'Ghiera fissa, tornita dal pieno. Tiene ferma la lama e nasconde la pompa.', ['inciso RE-01', 'non gira, non si toglie'], 1.46],
   ['flacone', 'Flacone', 'Un guscio nero fumé, stampato a forma di roccia spaccata. Dalle crepe passa la luce del liquido.', ['resina fumé', '100 ml', 'ogni roccia identica'], .74],
-  ['vinile', 'Vinile', 'Cosa c’è inciso in questo vinile non lo sa nessuno. Il King l’ha fatto forgiare con la gemma del potere.', ['33 giri', 'contenuto: ignoto', 'gemma del potere'], 1.71],
+  ['vinile', 'Vinile', 'Cosa c’è inciso in questo vinile non lo sa nessuno. Il nuovo King l’ha fatto forgiare con la gemma del potere.', ['33 giri', 'contenuto: ignoto', 'gemma del potere'], 1.71],
 ]
