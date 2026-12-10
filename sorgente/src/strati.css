@@ -11,6 +11,7 @@
   background:radial-gradient(closest-side,color-mix(in srgb,var(--luce) 55%,#fff 8%),color-mix(in srgb,var(--luce) 22%,transparent) 50%,transparent);
   opacity:.35;animation:brace 3.4s ease-in-out infinite;will-change:opacity}
 .foto-luce.ferma{animation:none;opacity:.6}
+.palco.fuori .foto-luce{animation-play-state:paused}
 @keyframes brace{0%,100%{opacity:.35}50%{opacity:.9}}
 .foto-prima{pointer-events:none;opacity:0;will-change:opacity}
 /* i bordi della foto sfumano nel fondo: un velo fermo sopra, invece di una maschera da ricalcolare a ogni fotogramma */

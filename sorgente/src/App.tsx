@@ -27,6 +27,7 @@ function Vinile() {
       const R = s.getBoundingClientRect()
       const t = Math.min(Math.max((innerHeight * 0.4 - R.top) / (R.height - innerHeight * 0.6), 0), 1)
       s.style.setProperty('--t', t.toFixed(4))
+      s.classList.toggle('lontano', R.bottom < 0 || R.top > innerHeight)   // fuori schermo il testo non respira
     }
     const chiedi = () => { if (!id) id = requestAnimationFrame(scrivi) }
     scrivi(); addEventListener('scroll', chiedi, { passive: true }); addEventListener('resize', chiedi)

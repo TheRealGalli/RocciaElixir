@@ -185,6 +185,7 @@ main{position:relative;z-index:2;pointer-events:none}
 .vinile-testo li:nth-child(3){transform:translateX(calc((.5 - var(--t))*8vw))}
 .vinile .disco-fascia{flex:none}
 @keyframes vinile-fiato{50%{translate:0 -7px}}
+.vinile.lontano .vinile-testo{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.vinile{height:auto}.vinile-fermo{position:static;height:auto;padding:60px 0}.vinile-testo{opacity:1}}
 
 /* schermi stretti: bottiglia in alto, testo in basso su una sfumatura */

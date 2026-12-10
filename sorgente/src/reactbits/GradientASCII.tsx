@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
 import './GradientASCII.css';
 
 export type GradientASCIIShape = 'horizon' | 'pinch' | 'rise' | 'eclipse';
@@ -521,6 +521,11 @@ const GradientASCII = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  // il contesto WebGL nasce solo quando lo sfondo si avvicina allo schermo; all'uscita dalla pagina si rilascia
+  // e al ritorno dalla cache avanti/indietro si rifà su una tela nuova (gen cambia la chiave della tela)
+  const [vicino, setVicino] = useState(false);
+  const [gen, setGen] = useState(0);
+  const spegniRef = useRef<(() => void) | null>(null);
   const palette = (Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS).slice(0, MAX_COLORS);
   const settings: Settings = {
     colors: palette.length > 1 ? palette : [palette[0], palette[0]],
@@ -551,6 +556,25 @@ const GradientASCII = ({
   settingsRef.current = settings;
 
   useEffect(() => {
+    const box = containerRef.current;
+    if (!box || vicino) return undefined;
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setVicino(true); io.disconnect(); }
+    }, { rootMargin: '50% 0px' });
+    io.observe(box);
+    return () => io.disconnect();
+  }, [vicino]);
+
+  useEffect(() => {
+    const via = () => spegniRef.current?.();
+    const torna = (event: PageTransitionEvent) => { if (event.persisted) setGen(g => g + 1); };
+    window.addEventListener('pagehide', via);
+    window.addEventListener('pageshow', torna);
+    return () => { window.removeEventListener('pagehide', via); window.removeEventListener('pageshow', torna); };
+  }, []);
+
+  useEffect(() => {
+    if (!vicino) return undefined;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -792,7 +816,7 @@ const GradientASCII = ({
           continue;
         }
         const k = 1 - point.age / TRAIL_LIFE;
-        trailData.set([point.x, point.y, k * k, 0], i * 4);
+        trailData[i * 4] = point.x; trailData[i * 4 + 1] = point.y; trailData[i * 4 + 2] = k * k; trailData[i * 4 + 3] = 0;
       }
       clicks.forEach(click => {
         click.age += dt;
@@ -806,7 +830,7 @@ const GradientASCII = ({
         }
         const k = click.age / CLICK_LIFE;
         const envelope = Math.min(1, click.age / 0.08) * (1 - k) * (1 - k);
-        clickData.set([click.x, click.y, click.age, envelope], i * 4);
+        clickData[i * 4] = click.x; clickData[i * 4 + 1] = click.y; clickData[i * 4 + 2] = click.age; clickData[i * 4 + 3] = envelope;
       }
     };
 
@@ -907,7 +931,7 @@ const GradientASCII = ({
     resize();
     wakeRef.current = wake;
 
-    const dispose = () => {
+    const dispose = (lascia = false) => {
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(raf);
@@ -923,7 +947,8 @@ const GradientASCII = ({
       });
       if (atlas) gl.deleteTexture(atlas.texture);
       gl.deleteVertexArray(vao);
-      if (canvas.isConnected) {
+      spegniRef.current = null;
+      if (canvas.isConnected && !lascia) {
         release();
       } else {
         programs.forEach(item => gl.deleteProgram(item.program));
@@ -931,8 +956,9 @@ const GradientASCII = ({
       }
     };
 
-    return dispose;
-  }, []);
+    spegniRef.current = () => dispose(true);
+    return () => dispose();
+  }, [vicino, gen]);
 
   useEffect(() => {
     wakeRef.current?.();
@@ -945,7 +971,7 @@ const GradientASCII = ({
       style={style}
       {...rest}
     >
-      <canvas ref={canvasRef} className="gradient-ascii-canvas" aria-hidden="true" />
+      <canvas key={gen} ref={canvasRef} className="gradient-ascii-canvas" aria-hidden="true" />
     </div>
   );
 };

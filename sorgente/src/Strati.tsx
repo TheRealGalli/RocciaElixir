@@ -63,6 +63,7 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
       if (visibile !== visto) {                                 // fuori scena si ferma tutto, anche l'onda del liquido
         visto = visibile
         palco.current!.style.visibility = visibile ? 'visible' : 'hidden'
+        palco.current!.classList.toggle('fuori', !visibile)               // ferma anche il bagliore in CSS che pulsa
         if (visibile) onda.current?.unpauseAnimations(); else { onda.current?.pauseAnimations(); segni.length = 0 }
       }
       if (!visibile) return
@@ -140,8 +141,11 @@ export default function Strati({ scroll, coda, fermo, pronto, fragranza }: { scr
       segni.length = vivi
       cx.globalAlpha = 1
     }
+    // scheda nascosta: il ciclo si ferma da sé; al ritorno si riparte senza salto di tempo
+    const torna = () => { if (!document.hidden) prima = performance.now() }
+    document.addEventListener('visibilitychange', torna)
     id = requestAnimationFrame(giro)
-    return () => { cancelAnimationFrame(id); removeEventListener('pointermove', punta) }
+    return () => { cancelAnimationFrame(id); removeEventListener('pointermove', punta); document.removeEventListener('visibilitychange', torna) }
   }, [scroll, coda, fermo])
 
   // cambio di fragranza: una copia della bottiglia, sempre montata, prende la tinta di prima e sfuma sopra quella nuova.
