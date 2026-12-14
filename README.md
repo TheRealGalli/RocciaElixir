@@ -1,44 +1,80 @@
-# RocciaElixir
+<p align="center">
+  <img src=".github/header.svg" alt="RocciaElixir: the first bottle, the sword in the stone, by Roccia Industries" width="100%">
+</p>
 
-Sito di Roccia Elixir: la prima bottiglia, «la spada nella roccia». Una casa di Roccia Industries, accanto a RocciaMusic.com, RocciaGames.com e RocciaCards.com.
+<h3 align="center">🗡️ The sword doesn't come out of the stone. It sinks in.</h3>
 
-## Com'è fatto
+<p align="center">
+  <a href="https://rocciaelixir.com"><img src="https://img.shields.io/badge/rocciaelixir.com-5B2A96?style=for-the-badge&logo=googlechrome&logoColor=white" alt="rocciaelixir.com"></a>
+  <a href="https://github.com/TheRealGalli"><img src="https://img.shields.io/badge/part%20of-Roccia%20Industries-111111?style=for-the-badge&logo=github&logoColor=white" alt="Part of Roccia Industries"></a>
+</p>
 
-- `sorgente/` è il progetto (Vite + React + three.js). `sorgente/public` punta a `modelli/`, `fonts/` e `img/` della radice.
-- `modelli/` contiene i modelli 3D usati dal sito (`elsa.glb`, `tondo.glb`, `flacone.glb`) e le texture (`flacone-vetro.jpg`, `vinile.jpg`).
-  `modelli/grezzi/` sono gli originali di Seed3D (Atlas Cloud), `modelli/controllo/` le viste di verifica.
-- `riferimenti/` sono le immagini di partenza: bottiglia finale, pezzi singoli, logo.
-- `strumenti/` sono gli script che preparano i modelli (Blender) e le texture (Python con Pillow).
+---
 
-## Modificare
+**Roccia Elixir 01** is the first bottle of Roccia Industries: **the sword in the stone**.
+A rock split open, a blade driven into it, and the hilt is the spray. Two fingers on the guard, the blade goes down,
+the hole in the centre of the hilt sprays. Three elixirs, one bottle.
+
+> *La spada nella roccia.* The new King's power doesn't need muscle.
+
+### 🧪 Three elixirs
+
+Each one an Extrait de Parfum, 100 ml.
+
+| | | |
+|---|---|---|
+| 🔥 **01 · Brace** | smoky mineral amber | *Something burning inside the stone.* |
+| 🗡️ **02 · Tiranno** | green metallic fougère | *Cold iron, green cloak, no mercy.* |
+| 👑 **03 · Corona** | dark iris and oud | *Flies like a record. Weighs like a rock.* |
+
+### 🪨 The bottle, piece by piece
+
+- **Hilt**: the cap is the button. It doesn't come off: you press the guard.
+- **Seal**: a fixed ring, turned from solid, that holds the blade and hides the pump.
+- **Flask**: a smoked black shell shaped like a split rock. The liquid's light comes through the cracks.
+- **Vinyl**: what's engraved on it, nobody knows. The King had it forged with the Power gem.
+
+### 🏰 The Roccia family
+
+[RocciaMusic](https://github.com/TheRealGalli/RocciaMusic) ·
+[RocciaGames](https://github.com/TheRealGalli/RocciaGames) ·
+[RocciaCards](https://github.com/TheRealGalli/RocciaCards) ·
+[RocciaKarats](https://github.com/TheRealGalli/RocciaKarats) ·
+**RocciaElixir** ·
+[RocciaTech](https://github.com/TheRealGalli/RocciaTech) ·
+[Roccia Music MCP](https://github.com/TheRealGalli/rocciamusic-mcp)
+
+<details>
+<summary><b>For developers</b></summary>
+
+#### How the repo is built
+
+- The **root** is the built site (`index.html`, `privacy.html`, `termini.html`, `assets/`, `img/`, `fonts/`):
+  GitHub Pages publishes it from the `main` branch, with the custom domain in `CNAME`.
+- `sorgente/` is the source project (Vite + React 19 + TypeScript, GSAP, three.js).
+  - `sorgente/src/Strati.tsx`: the bottle as a layered photo (moving liquid, zoom, the hilt pressing down, an ASCII spray).
+  - `sorgente/src/dati.ts`: the three fragrances (notes, colour, format) and the four pieces of the bottle.
+    The liquid colour is changed with a filter on the photo.
+  - `sorgente/src/Ascii.tsx`: a piece's photo born in ASCII. `sorgente/src/Disco.tsx`: the CSS 3D vinyl crossing the screen.
+  - `sorgente/src/parked/`: the earlier real-time 3D version of the bottle (three.js), parked.
+- `strumenti/`: scripts that prepared the 3D models (Blender) and the textures and layers (Python).
+- `privacy.html` and `termini.html` exist both in the root and in `sorgente/public/`: two copies, update them together.
+
+#### Edit and publish
 
 ```bash
 cd sorgente && npm install && npm run dev
 ```
 
-La scena è in `sorgente/src/Scena.tsx`: in cima ci sono le misure del montaggio e le tappe dello scroll.
-I testi sono in `sorgente/src/App.tsx`.
-
-## Pubblicare
-
-`./pubblica.sh` costruisce da `sorgente/` e sostituisce in radice solo `index.html` e `assets/` (provato il 9 dicembre 2026). `img/`, `fonts/`, `modelli/`, `CNAME` e le pagine legali restano come sono; lo script avvisa se le due copie delle pagine legali non coincidono. Poi commit e push.
-
-## Rifare un modello
-
 ```bash
-~/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python strumenti/prepara_modello.py -- modelli/grezzi/elsa.glb modelli/elsa.glb modelli/controllo
+./pubblica.sh
 ```
 
-Per il flacone, dopo la riduzione: `strumenti/flacone_taglia_collo.py` (toglie il collo) e `strumenti/texture.py` (maschera del vetro e vinile).
+`pubblica.sh` builds from `sorgente/` and replaces only `index.html` and `assets/` in the root (`img/`, `fonts/`,
+`CNAME` and the legal pages stay as they are); it warns if the two copies of the legal pages differ. Then commit and push.
 
-## Da fare
+**To do**: the pump with its dip tube is still a placeholder.
 
-- La pompa con il tubicino è provvisoria (cilindri): manca il modello definitivo.
+</details>
 
-## Pagina (dicembre 2026)
-
-La bottiglia non è più in 3D: `sorgente/src/Strati.tsx` usa la foto finale a strati (liquido che si muove, zoom, elsa che si preme, spruzzo in caratteri). La versione 3D è parcheggiata in `sorgente/src/parked/`.
-
-- `sorgente/src/dati.ts`: le tre fragranze (Brace, Tiranno, Corona), sentori, prezzo e i quattro pezzi. Il colore del liquido si cambia con un filtro sulla foto.
-- `sorgente/src/Ascii.tsx`: la foto di un pezzo che nasce in ASCII. `sorgente/src/Disco.tsx`: il vinile in CSS 3D che attraversa lo schermo.
-- `privacy.html` e `termini.html` stanno sia in radice sia in `sorgente/public/`: sono due copie, vanno aggiornate insieme.
+<p align="center"><sub>🗡️ pulled from the rock, built to last 🪨</sub></p>
